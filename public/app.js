@@ -101,49 +101,59 @@ function parseCSVString(csvText) {
     });
 }
 
-async function fetchCSV(url) {
-    const filename = url.split('/').pop();
-    const candidates = [
-        url,
-        url.startsWith('/') ? url.slice(1) : '/' + url,
-        '/logs/' + filename,
-        'logs/' + filename
-    ];
+// The local API serves live logs. The hosted site has none, so it uses the recorded data above.
+const HAS_LIVE_LOGS = ['localhost', '127.0.0.1'].includes(location.hostname);
 
-    for (const path of candidates) {
+async function fetchCSV(filename) {
+    if (HAS_LIVE_LOGS) {
         try {
-            const response = await fetch(path);
+            const response = await fetch('/logs/' + filename);
             if (response.ok) {
-                const text = await response.text();
-                if (text && text.trim().length > 0 && !text.includes('<!DOCTYPE html>')) {
-                    const parsed = await parseCSVString(text);
-                    if (parsed && parsed.length > 0) return parsed;
-                }
+                const parsed = await parseCSVString(await response.text());
+                if (parsed.length > 0) return parsed;
             }
         } catch (e) {
-            // continue
+            // fall through to the recorded data
         }
     }
+    return parseCSVString(DEFAULT_DATASETS[filename] || '');
+}
 
-    // Fallback to embedded seed dataset
-    if (DEFAULT_DATASETS[filename]) {
-        return await parseCSVString(DEFAULT_DATASETS[filename]);
-    }
-    return [];
+function loadTableauWhenVisible() {
+    const holder = document.querySelector('.tableauPlaceholder');
+    const viz = holder && holder.querySelector('object');
+    if (!viz) return;
+    const load = () => {
+        viz.style.width = '100%';
+        viz.style.height = '800px';
+        const script = document.createElement('script');
+        script.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+        viz.parentNode.insertBefore(script, viz);
+    };
+    if (!('IntersectionObserver' in window)) return load();
+    const observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+            observer.disconnect();
+            load();
+        }
+    }, { rootMargin: '300px' });
+    observer.observe(holder);
 }
 
 async function loadDashboard() {
     // Fetch logs
-    const accessLogs = await fetchCSV('/logs/access_logs.csv');
-    const alerts = await fetchCSV('/logs/alerts.csv');
-    const exportsLogs = await fetchCSV('/logs/exports.csv');
+    const [accessLogs, alerts, exportsLogs] = await Promise.all(
+        ['access_logs.csv', 'alerts.csv', 'exports.csv'].map(fetchCSV)
+    );
+    // Exports are logged as access events too, so count record reads separately
+    const recordReads = accessLogs.filter(row => row.event_type === 'get_record');
 
     // 1. Update KPIs
     document.getElementById('kpi-total-requests').innerText = accessLogs.length;
     
     let successReads = 0;
     let deniedReads = 0;
-    accessLogs.forEach(row => {
+    recordReads.forEach(row => {
         if (row.status === 'success') successReads++;
         else if (row.status === 'denied') deniedReads++;
     });
@@ -206,7 +216,7 @@ async function loadDashboard() {
         lifecycleSteps.push({
             icon: '🚨', 
             title: `Phase 3: Anomaly Detected (${firstAlert.rule_name})`, 
-            desc: `Detection engine triggered high-severity alert for User ${firstAlert.actor_user_id}. Pattern matches known exfiltration behavior.`, 
+            desc: `Detection engine raised a ${firstAlert.severity}-severity alert for User ${firstAlert.actor_user_id}. Pattern matches known exfiltration behavior.`, 
             alert: true,
             delay: 0.3
         });
@@ -238,7 +248,7 @@ async function loadDashboard() {
 
     // 2. Vulnerable vs Secure Mode Chart
     const modeCounts = { Vulnerable: { success: 0, denied: 0 }, Secure: { success: 0, denied: 0 } };
-    accessLogs.forEach(row => {
+    recordReads.forEach(row => {
         const mode = row.mode;
         if (modeCounts[mode]) {
             if (row.status === 'success') modeCounts[mode].success++;
@@ -251,8 +261,8 @@ async function loadDashboard() {
         data: {
             labels: ['Vulnerable Mode', 'Secure Mode'],
             datasets: [
-                { label: 'Successful (Exposed)', data: [modeCounts.Vulnerable.success, modeCounts.Secure.success], backgroundColor: '#ff0844', borderRadius: 4 },
-                { label: 'Denied (Protected)', data: [modeCounts.Vulnerable.denied, modeCounts.Secure.denied], backgroundColor: '#00f2fe', borderRadius: 4 }
+                { label: 'Reads allowed', data: [modeCounts.Vulnerable.success, modeCounts.Secure.success], backgroundColor: '#ff0844', borderRadius: 4 },
+                { label: 'Reads denied', data: [modeCounts.Vulnerable.denied, modeCounts.Secure.denied], backgroundColor: '#00f2fe', borderRadius: 4 }
             ]
         },
         options: {
@@ -339,3 +349,4 @@ if (document.readyState === 'loading') {
 } else {
     loadDashboard();
 }
+loadTableauWhenVisible();

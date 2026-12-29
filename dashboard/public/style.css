@@ -198,7 +198,7 @@ header p {
 
 .charts-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
     gap: 1.5rem;
     margin-bottom: 2rem;
 }
@@ -373,3 +373,24 @@ tr:hover td {
 .severity-high { color: var(--accent-red); font-weight: 700; text-shadow: 0 0 8px rgba(255,8,68,0.4); }
 .severity-medium { color: #f39c12; font-weight: 700; }
 .severity-low { color: var(--accent-blue); }
+
+.data-note { font-size: 0.95rem; margin-top: 0.35rem; }
+.chart-container { min-width: 0; }
+.tableau-embed-content { overflow-x: auto; }
+
+@media (max-width: 700px) {
+    body { padding: 1rem; }
+    .header-content { gap: 1rem; }
+    .header-logo { width: 56px; height: 56px; }
+    header h1 { font-size: 1.6rem; }
+    header p { font-size: 1rem; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+    .kpi-card { padding: 1rem; }
+    .kpi-card h3 { font-size: 0.75rem; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 2.2rem; }
+    .chart-container { padding: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+}

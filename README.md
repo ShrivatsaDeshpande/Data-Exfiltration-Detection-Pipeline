@@ -1,5 +1,13 @@
 # Data Exfiltration Detection Pipeline
 
+[![Python CI](https://github.com/ShrivatsaDeshpande/Data-Exfiltration-Detection-Pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/ShrivatsaDeshpande/Data-Exfiltration-Detection-Pipeline/actions/workflows/ci.yml)
+
+**[Open the live dashboard](https://data-exfiltration-detection-pipelin.vercel.app)**
+
+| Lab test | Vulnerable mode | Secure mode |
+| --- | --- | --- |
+| Unauthorised reads allowed | 15 of 15 | 0 of 15 |
+
 A collaborative cybersecurity lab project that simulates API-based data exfiltration and Broken Object Level Authorization (BOLA) in a controlled local environment. The project demonstrates vulnerable and secure API behavior, logs suspicious activity, and applies rule-based detection to identify exfiltration-style patterns.
 
 ## Overview
@@ -119,7 +127,7 @@ Generated fields include:
 
 ### 1. Broken Object Level Authorization (BOLA)
 
-In vulnerable mode, the API allows record access by ID without verifying whether the requester owns that object. OWASP describes BOLA as a major API risk because attackers can manipulate object identifiers to access data they should not be able to see. [web:122][web:254]
+In vulnerable mode, the API allows record access by ID without verifying whether the requester owns that object. OWASP describes BOLA as a major API risk because attackers can manipulate object identifiers to access data they should not be able to see.
 
 ### 2. Suspicious Data Exfiltration
 
@@ -352,7 +360,6 @@ This is a local educational lab and not a production-grade security platform. Cu
 - JWT-based authentication
 - Role-based access control
 - Alert deduplication
-- Dashboard for visual analytics
 - Dockerized deployment
 - SIEM-style integration
 - Advanced anomaly detection
@@ -361,16 +368,10 @@ This is a local educational lab and not a production-grade security platform. Cu
 
 This repository is intended for educational and defensive security research in a controlled local environment only. Do not use these techniques against systems, APIs, or datasets you do not own or have explicit permission to test.
 
-## License
-
-Add a license before publishing, for example:
-
-- MIT License
-
 ## Author
 
 Shrivatsa Deshpande  
-GitHub: `https://github.com/ShrivatsaDeshpande`
+GitHub: https://github.com/ShrivatsaDeshpande
 
 Xiaoxu Jing 
-GitHub: `https://github.com/xiaoxujing1227`
+GitHub: https://github.com/xiaoxujing1227

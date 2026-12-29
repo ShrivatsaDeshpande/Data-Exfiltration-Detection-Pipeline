@@ -372,6 +372,3 @@ This repository is intended for educational and defensive security research in a
 
 Shrivatsa Deshpande  
 GitHub: https://github.com/ShrivatsaDeshpande
-
-Xiaoxu Jing 
-GitHub: https://github.com/xiaoxujing1227
